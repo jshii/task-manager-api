@@ -20,9 +20,12 @@ def Task_list(request):
             return Response(serializer.data , status=201)
 
         return Response(serializer.errors , status=400)
-@api_view(['PUT','PATCH'])
+@api_view(['PUT','PATCH','GET'])
 def task_details(request , pk):
     task =get_object_or_404(Task , pk =pk)
+    if request.method == 'GET':
+        serializer=TaskSerializer(task)
+        return Response(serializer.data , status=200)
     serializer = TaskSerializer(task ,data=request.data , partial=request.method == 'PATCH')
     if serializer.is_valid():
         serializer.save()
@@ -34,3 +37,4 @@ def task_delete(request , pk):
     task = get_object_or_404(Task , pk=pk)
     task.delete()
     return Response({"message":'delete done '},status=200)
+
